@@ -1,0 +1,340 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阶段性项目总结PPT 输出SOP教学规范</title>
+  <style>
+    :root {
+      --bg: oklch(98% 0.004 95);
+      --surface: oklch(100% 0.002 95);
+      --fg: oklch(20% 0.018 70);
+      --muted: oklch(48% 0.012 70);
+      --border: oklch(88% 0.006 95);
+      --accent: oklch(52% 0.10 28);
+      --accent-light: oklch(92% 0.03 28);
+      --good: oklch(42% 0.10 155);
+      --bad: oklch(50% 0.14 25);
+      --shell: oklch(18% 0.015 70);
+      --font-display: 'Iowan Old Style', 'Charter', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--shell); color: var(--fg); font: 18px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .deck-shell { position: fixed; inset: 0; overflow: hidden; }
+    .deck-stage { width: 1920px; height: 1080px; background: var(--bg); position: relative; transform-origin: top left; box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+    .slide { position: absolute; inset: 0; overflow: hidden; }
+    .slide:not(.active) { display: none !important; }
+    :where(.slide.active) { display: flex; flex-direction: column; }
+    .deck-counter { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; background: rgba(10,14,26,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); color: #fff; font: 12px/1 var(--font-mono); letter-spacing: 0.18em; z-index: 1000; }
+    .deck-counter button { width: 36px; height: 36px; background: transparent; color: #fff; border: 0; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background 0.15s; }
+    .deck-counter button:hover { background: rgba(255,255,255,0.12); }
+    .deck-counter button[disabled] { opacity: 0.3; cursor: default; }
+    .deck-counter .deck-count { padding: 0 14px; letter-spacing: 0.22em; }
+    .deck-counter .deck-count .total { color: rgba(255,255,255,0.5); }
+    .deck-hint { position: fixed; bottom: 26px; right: 28px; color: rgba(255,255,255,0.4); font: 11px/1 var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; z-index: 999; pointer-events: none; }
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body { width: 1920px !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+      .deck-shell { position: static !important; display: block !important; inset: auto !important; }
+      .deck-stage { width: 1920px !important; height: auto !important; transform: none !important; box-shadow: none !important; position: static !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1920px !important; height: 1080px !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .deck-counter, .deck-hint { display: none !important; }
+    }
+  </style>
+  <style>
+    .s-cover { justify-content: flex-end; padding: 0; }
+    .s-body { padding: 80px 120px 60px; gap: 28px; }
+    .s-split { padding: 80px 120px 60px; gap: 0; }
+    .s-grid { padding: 80px 120px 60px; gap: 24px; }
+    .kicker { font: 600 13px/1 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+    .headline { font: 400 64px/1.12 var(--font-display); letter-spacing: -0.01em; color: var(--fg); max-width: 1400px; }
+    .headline.lg { font-size: 88px; line-height: 1.08; }
+    .headline.xl { font-size: 110px; line-height: 1.05; }
+    .headline.sm { font-size: 48px; line-height: 1.18; }
+    .sub { font: 400 24px/1.6 var(--font-body); color: var(--muted); max-width: 900px; }
+    .body-text { font: 400 22px/1.65 var(--font-body); color: var(--fg); max-width: 1200px; }
+    .mono { font: 400 15px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .rule { width: 80px; height: 3px; background: var(--accent); flex-shrink: 0; }
+    .rule.w { width: 160px; }
+    .cover-inner { padding: 0 120px 100px; display: flex; flex-direction: column; gap: 20px; }
+    .cover-title { font: 400 110px/1.06 var(--font-display); letter-spacing: -0.02em; color: var(--fg); }
+    .cover-sub { font: 400 36px/1.4 var(--font-display); color: var(--muted); font-style: italic; }
+    .cover-meta { display: flex; gap: 48px; margin-top: 16px; }
+    .cover-meta span { font: 400 16px/1.5 var(--font-body); color: var(--muted); }
+    .tbl { width: 100%; border-collapse: collapse; font: 400 19px/1.5 var(--font-body); }
+    .tbl th { text-align: left; font: 600 14px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 10px 16px; border-bottom: 2px solid var(--fg); }
+    .tbl td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--fg); }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 16px; }
+    .tbl .accent { color: var(--accent); font-weight: 600; }
+    .callout { padding: 20px 28px; border-left: 3px solid var(--accent); background: var(--surface); font: 400 21px/1.6 var(--font-body); color: var(--fg); max-width: 1200px; }
+    .good-box { padding: 20px 28px; border-left: 3px solid var(--good); background: oklch(96% 0.008 155); }
+    .bad-box { padding: 20px 28px; border-left: 3px solid var(--bad); background: oklch(96% 0.008 25); }
+    .good-box .label, .bad-box .label { font: 600 13px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; }
+    .good-box .label { color: var(--good); }
+    .bad-box .label { color: var(--bad); }
+    .good-box p, .bad-box p { font: 400 20px/1.6 var(--font-body); color: var(--fg); }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; width: 100%; }
+    .cols.narrow { grid-template-columns: 1fr 1.2fr; }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .list li { font: 400 22px/1.55 var(--font-body); color: var(--fg); padding-left: 20px; position: relative; }
+    .list li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+    .numlist { list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: nl; }
+    .numlist li { font: 400 21px/1.55 var(--font-body); color: var(--fg); padding-left: 36px; position: relative; counter-increment: nl; }
+    .numlist li::before { content: counter(nl, decimal-leading-zero); position: absolute; left: 0; font: 600 14px/1 var(--font-mono); color: var(--accent); top: 4px; }
+    .pill { display: inline-block; font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; padding: 4px 10px; border-radius: 2px; }
+    .pill.ok { background: oklch(92% 0.04 155); color: var(--good); }
+    .pill.warn { background: oklch(92% 0.05 80); color: oklch(45% 0.12 80); }
+    .pill.danger { background: oklch(92% 0.04 25); color: var(--bad); }
+    .page-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; }
+    .page-card { padding: 18px 20px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .page-card .pg-num { font: 600 12px/1 var(--font-mono); letter-spacing: 0.1em; color: var(--accent); }
+    .page-card .pg-title { font: 600 18px/1.3 var(--font-body); color: var(--fg); }
+    .page-card .pg-desc { font: 400 15px/1.45 var(--font-body); color: var(--muted); }
+    .s-divider { justify-content: center; align-items: center; padding: 0 120px; gap: 20px; }
+    .divider-num { font: 400 180px/0.9 var(--font-display); color: var(--accent); opacity: 0.2; }
+    .divider-label { font: 400 48px/1.2 var(--font-display); color: var(--fg); }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; width: 100%; }
+    .check-item { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .check-item .ck-box { width: 18px; height: 18px; border: 1.5px solid var(--muted); flex-shrink: 0; margin-top: 2px; }
+    .check-item span { font: 400 19px/1.5 var(--font-body); color: var(--fg); }
+    .s-closing { justify-content: center; align-items: flex-start; padding: 0 160px; gap: 32px; }
+    .closing-quote { font: 400 52px/1.25 var(--font-display); color: var(--fg); max-width: 1400px; font-style: italic; }
+    .closing-attr { font: 400 20px/1.5 var(--font-body); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="deck-stage" id="deck-stage">
+      <section class="slide active s-cover" data-screen-label="01 封面">
+        <div class="cover-inner">
+          <span class="kicker">培训教材 · 内部规范</span>
+          <div class="rule w"></div>
+          <h1 class="cover-title">阶段性项目总结<br/>PPT 输出规范</h1>
+          <p class="cover-sub">有事实、有数据、有问题、有责任人、有计划、有结论</p>
+          <div class="cover-meta"><span>适用对象：项目负责人 / 研发工程师 / 工艺工程师</span><span>输出形式：PPT · 8–12 页</span></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="02 编制目的">
+        <span class="kicker">01 编制目的</span><div class="rule"></div>
+        <h2 class="headline">不是展示做了多少工作，<br/>是让领导快速判断</h2>
+        <ol class="numlist" style="margin-top: 12px;"><li>项目现在推进到什么阶段</li><li>样品打样结果是否满足要求</li><li>当前卡点和风险在哪里</li><li>问题有没有责任人和关闭计划</li><li>下一步是否需要资源支持或管理决策</li></ol>
+        <div class="callout" style="margin-top: 8px;">阶段性总结PPT是一份可以用于<strong>项目管理和决策</strong>的阶段性汇报材料——不是流水账，也不是过程记录堆砌。</div>
+      </section>
+      <section class="slide s-body" data-screen-label="03 原则：先讲结论">
+        <span class="kicker">原则 01</span><div class="rule"></div>
+        <h2 class="headline">先讲结论，再讲过程</h2>
+        <p class="body-text">每个项目必须先给出当前判断——不要让领导看完一堆内容之后，还不知道项目到底是"正常、异常、延期、待决策"。</p>
+        <div class="cols" style="margin-top: 16px;">
+          <div><p class="mono" style="margin-bottom: 12px;">必须先回答</p><ul class="list"><li>是否已完成本阶段目标</li><li>是否满足送样条件</li><li>是否需要继续打样验证</li><li>是否存在影响交付/质量/成本的风险</li></ul></div>
+          <div><p class="mono" style="margin-bottom: 12px;">结论句式参考</p><div class="callout">本项目已完成首轮打样，主要尺寸基本满足要求，但焊点强度仍存在风险。当前不建议直接送样，计划X月X日前完成二轮参数优化。</div></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="04 原则：用数据说话">
+        <span class="kicker">原则 02</span><div class="rule"></div>
+        <h2 class="headline sm">用数据说话，不用感觉汇报</h2>
+        <div class="cols" style="margin-top: 20px;">
+          <div class="bad-box"><p class="label">禁止写法</p><p>已完成打样</p><p>样品基本可以</p><p>问题不大</p><p>后续继续优化</p><p>持续跟进</p></div>
+          <div class="good-box"><p class="label">必须写清楚</p><p>打样几件</p><p>检验哪些项目</p><p>图纸要求是多少 / 实测数据是多少</p><p>判定是否合格</p><p>不合格怎么处理 / 什么时候关闭</p></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="05 原则：问题闭环">
+        <span class="kicker">原则 03</span><div class="rule"></div>
+        <h2 class="headline">发现问题不是目的，<br/>闭环问题才是目的</h2>
+        <p class="body-text" style="margin-top: 8px;">没有责任人和关闭时间的问题，只能算现象记录。</p>
+        <div style="display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">01</p><p style="font: 500 20px/1.4 var(--font-body);">问题描述</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">02</p><p style="font: 500 20px/1.4 var(--font-body);">影响范围</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">03</p><p style="font: 500 20px/1.4 var(--font-body);">初步原因</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">04</p><p style="font: 500 20px/1.4 var(--font-body);">改善措施</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">05</p><p style="font: 500 20px/1.4 var(--font-body);">责任人</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">06</p><p style="font: 500 20px/1.4 var(--font-body);">计划关闭时间</p></div>
+          <div style="flex: 1; min-width: 200px; padding: 16px 20px; border: 1px solid var(--border);"><p class="mono" style="color: var(--accent); margin-bottom: 6px;">07</p><p style="font: 500 20px/1.4 var(--font-body);">当前状态</p></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="06 原则：一页一主题">
+        <span class="kicker">原则 04</span><div class="rule"></div>
+        <h2 class="headline">每页只讲一个主题</h2>
+        <p class="body-text">PPT不是Word文档。每页只解决一个问题——页面要清楚、直接、可读，不要为了"内容多"牺牲重点。</p>
+        <div style="display: flex; gap: 20px; margin-top: 24px;">
+          <div style="flex: 1; padding: 24px; border-top: 3px solid var(--accent);"><p style="font: 600 20px/1.4 var(--font-body); margin-bottom: 8px;">这一页</p><p style="font: 400 18px/1.5 var(--font-body); color: var(--muted);">讲项目背景</p></div>
+          <div style="flex: 1; padding: 24px; border-top: 3px solid var(--accent);"><p style="font: 600 20px/1.4 var(--font-body); margin-bottom: 8px;">这一页</p><p style="font: 400 18px/1.5 var(--font-body); color: var(--muted);">讲打样情况</p></div>
+          <div style="flex: 1; padding: 24px; border-top: 3px solid var(--accent);"><p style="font: 600 20px/1.4 var(--font-body); margin-bottom: 8px;">这一页</p><p style="font: 400 18px/1.5 var(--font-body); color: var(--muted);">讲检验结果</p></div>
+          <div style="flex: 1; padding: 24px; border-top: 3px solid var(--accent);"><p style="font: 600 20px/1.4 var(--font-body); margin-bottom: 8px;">这一页</p><p style="font: 400 18px/1.5 var(--font-body); color: var(--muted);">讲问题清单</p></div>
+          <div style="flex: 1; padding: 24px; border-top: 3px solid var(--accent);"><p style="font: 600 20px/1.4 var(--font-body); margin-bottom: 8px;">这一页</p><p style="font: 400 18px/1.5 var(--font-body); color: var(--muted);">讲下一步计划</p></div>
+        </div>
+      </section>
+      <section class="slide s-divider" data-screen-label="07 PPT结构模板">
+        <span class="kicker">章节</span><div class="rule w"></div><p class="divider-num">03</p>
+        <h2 class="divider-label">PPT 整体结构要求</h2>
+        <p class="sub" style="text-align: center;">建议统一按以下结构输出，特殊项目可适当删减，但核心内容不能缺失</p>
+      </section>
+      <section class="slide s-grid" data-screen-label="08 12页结构地图">
+        <span class="kicker">整体结构</span><div class="rule"></div><h2 class="headline sm">标准 12 页结构</h2>
+        <div class="page-grid" style="margin-top: 8px;">
+          <div class="page-card"><span class="pg-num">P01</span><span class="pg-title">封面</span><span class="pg-desc">项目名 / 阶段 / 负责人 / 日期</span></div>
+          <div class="page-card"><span class="pg-num">P02</span><span class="pg-title">项目概况</span><span class="pg-desc">背景 / 客户需求 / 阶段目标</span></div>
+          <div class="page-card"><span class="pg-num">P03</span><span class="pg-title">目标完成情况</span><span class="pg-desc">计划 vs 实际 / 状态判定</span></div>
+          <div class="page-card"><span class="pg-num">P04</span><span class="pg-title">样品打样情况</span><span class="pg-desc">轮次 / 数量 / 材料 / 工艺</span></div>
+          <div class="page-card"><span class="pg-num">P05</span><span class="pg-title">检验结果</span><span class="pg-desc">图纸要求 / 实测 / 判定</span></div>
+          <div class="page-card"><span class="pg-num">P06</span><span class="pg-title">主要问题清单</span><span class="pg-desc">问题 / 责任人 / 关闭时间</span></div>
+          <div class="page-card"><span class="pg-num">P07</span><span class="pg-title">关键问题分析</span><span class="pg-desc">原因 / 改善措施 / 验证方式</span></div>
+          <div class="page-card"><span class="pg-num">P08</span><span class="pg-title">工艺路线固化</span><span class="pg-desc">工序 / 参数 / 是否固化</span></div>
+          <div class="page-card"><span class="pg-num">P09</span><span class="pg-title">进度与里程碑</span><span class="pg-desc">当前节点 / 下一节点 / 延期</span></div>
+          <div class="page-card"><span class="pg-num">P10</span><span class="pg-title">风险与资源</span><span class="pg-desc">风险分类 / 等级 / 应对</span></div>
+          <div class="page-card"><span class="pg-num">P11</span><span class="pg-title">下一步计划</span><span class="pg-desc">事项 / 责任人 / 输出物</span></div>
+          <div class="page-card"><span class="pg-num">P12</span><span class="pg-title">总结结论</span><span class="pg-desc">判断 / 送样建议 / 决策事项</span></div>
+        </div>
+      </section>
+      <section class="slide s-divider" data-screen-label="09 逐页输出规范">
+        <span class="kicker">章节</span><div class="rule w"></div><p class="divider-num">04</p>
+        <h2 class="divider-label">各页面输出规范</h2>
+        <p class="sub" style="text-align: center;">每页该写什么、怎么写、写到什么程度</p>
+      </section>
+      <section class="slide s-body" data-screen-label="10 项目概况与目标">
+        <span class="kicker">P02–P03 项目概况 · 目标完成情况</span><div class="rule"></div>
+        <h2 class="headline sm">让领导看到计划与实际之间有没有偏差</h2>
+        <div class="cols narrow" style="margin-top: 16px;">
+          <div><p class="mono" style="margin-bottom: 10px;">P02 项目概况必须包含</p><ul class="list"><li>产品名称 / 规格型号</li><li>客户 / 需求来源</li><li>项目当前阶段</li><li>本阶段目标（必须可验证）</li><li>关键负责人</li></ul></div>
+          <div><p class="mono" style="margin-bottom: 10px;">P03 状态统一用语</p><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;"><span class="pill ok">已完成</span><span class="pill warn">进行中</span><span class="pill danger">延期</span><span class="pill warn">暂停</span><span class="pill warn">待客户确认</span><span class="pill warn">待领导决策</span></div><p class="mono" style="margin-bottom: 10px;">延期时必须说明</p><ul class="list"><li>延期原因</li><li>影响程度</li><li>追赶措施</li><li>新计划完成时间</li></ul></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="11 打样与检验">
+        <span class="kicker">P04–P05 样品打样 · 检验结果</span><div class="rule"></div>
+        <h2 class="headline sm">做了几件、好了几件、坏了几件、为什么坏</h2>
+        <table class="tbl" style="margin-top: 16px;"><thead><tr><th>检验项目</th><th>图纸要求</th><th>实测结果</th><th>判定</th><th>备注</th></tr></thead><tbody><tr><td>外径</td><td class="num">Φ8.00±0.10</td><td class="num">7.98 / 8.02 / 8.01</td><td><span class="pill ok">合格</span></td><td>波动可接受</td></tr><tr><td>长度</td><td class="num">50±1 mm</td><td class="num">51.2 / 50.8 / 51.0</td><td><span class="pill danger">不合格</span></td><td>偏长</td></tr><tr><td>焊点强度</td><td class="num">≥5N</td><td class="num">4.2N / 4.6N</td><td><span class="pill danger">不合格</span></td><td>强度不足</td></tr><tr><td>外观</td><td>无毛刺、无变形</td><td>存在轻微毛刺</td><td><span class="pill danger">不合格</span></td><td>需优化抛光</td></tr></tbody></table>
+        <div class="callout" style="margin-top: 12px;"><strong>结论：</strong>首轮样品主要尺寸基本满足要求，但焊点强度和外观一致性不足，暂不建议直接送样。</div>
+      </section>
+      <section class="slide s-body" data-screen-label="12 问题清单">
+        <span class="kicker">P06 主要问题清单</span><div class="rule"></div>
+        <h2 class="headline sm">问题透明化、责任化、计划化</h2>
+        <table class="tbl" style="margin-top: 16px;"><thead><tr><th style="width: 30px;">#</th><th>问题描述</th><th>影响</th><th>责任人</th><th>关闭时间</th><th>状态</th></tr></thead><tbody><tr><td class="num">1</td><td>样品长度实测比图纸上限偏长 0.8–1.2mm</td><td>影响装配尺寸</td><td>XXX</td><td class="num">6月15日</td><td><span class="pill warn">验证中</span></td></tr><tr><td class="num">2</td><td>焊点强度实测 4.2–4.6N，低于 ≥5N 要求</td><td>影响可靠性</td><td>XXX</td><td class="num">6月18日</td><td><span class="pill warn">进行中</span></td></tr><tr><td class="num">3</td><td>表面轻微发黑，清洗参数不足</td><td>影响外观</td><td>XXX</td><td class="num">6月10日</td><td><span class="pill ok">已关闭</span></td></tr></tbody></table>
+        <div class="cols" style="margin-top: 20px;"><div class="bad-box"><p class="label">不合格写法</p><p>尺寸问题</p></div><div class="good-box"><p class="label">合格写法</p><p>首轮样品长度实测比图纸上限偏长 0.8–1.2mm，存在装配干涉风险</p></div></div>
+      </section>
+      <section class="slide s-body" data-screen-label="13 关键问题分析">
+        <span class="kicker">P07 关键问题分析与改善</span><div class="rule"></div>
+        <h2 class="headline sm">只展开影响送样、交付、质量的关键问题</h2>
+        <p class="body-text">建议选择 2–3 个关键问题展开，每个问题必须有验证方式。</p>
+        <table class="tbl" style="margin-top: 12px;"><thead><tr><th style="width: 140px;">项目</th><th>内容</th></tr></thead><tbody><tr><td style="font-weight: 600;">问题现象</td><td>首轮样品长度实测偏长 0.8–1.2mm</td></tr><tr><td style="font-weight: 600;">影响判断</td><td>可能影响客户装配，当前不建议送样</td></tr><tr><td style="font-weight: 600;">初步原因</td><td>热处理后回弹量未充分补偿，定型长度设置偏大</td></tr><tr><td style="font-weight: 600;">改善措施</td><td>调整定型长度补偿量，二轮打样增加过程尺寸记录</td></tr><tr><td style="font-weight: 600;">验证方式</td><td>二轮打样 5 件，检测长度稳定性及重复性</td></tr><tr><td style="font-weight: 600;">责任人</td><td>XXX</td></tr><tr><td style="font-weight: 600;">关闭时间</td><td class="num">X月X日</td></tr></tbody></table>
+        <div class="bad-box" style="margin-top: 16px;"><p class="label">以下表述一律不合格</p><p>后续继续优化 · 加强管控 · 进一步改善 · 持续跟进 · 可能是工艺问题 · 后面再看</p></div>
+      </section>
+      <section class="slide s-body" data-screen-label="14 工艺·进度·风险">
+        <span class="kicker">P08–P10 工艺路线 · 进度计划 · 风险识别</span><div class="rule"></div>
+        <h2 class="headline sm">工艺要固化、进度要透明、风险要预判</h2>
+        <div class="cols" style="margin-top: 16px;">
+          <div><p class="mono" style="margin-bottom: 10px;">工艺参数必须区分</p><ul class="list"><li>已确认参数</li><li>暂定参数</li><li>待验证参数</li><li>不稳定参数</li></ul><p class="mono" style="margin: 16px 0 10px;">延期时必须说明</p><ul class="list"><li>原计划 vs 当前预计时间</li><li>延期原因</li><li>是否影响客户节点</li><li>是否需要领导协调资源</li></ul></div>
+          <div><p class="mono" style="margin-bottom: 10px;">风险等级定义</p><table class="tbl"><thead><tr><th>等级</th><th>定义</th></tr></thead><tbody><tr><td><span class="pill danger">高</span></td><td>影响交付、客户确认、关键质量或功能</td></tr><tr><td><span class="pill warn">中</span></td><td>影响效率、一致性、成本或局部进度</td></tr><tr><td><span class="pill ok">低</span></td><td>可内部消化，不影响主要节点</td></tr></tbody></table><p class="mono" style="margin: 16px 0 10px;">六大风险维度</p><div style="display: flex; flex-wrap: wrap; gap: 6px;"><span class="pill" style="background: var(--accent-light); color: var(--accent);">技术</span><span class="pill" style="background: var(--accent-light); color: var(--accent);">质量</span><span class="pill" style="background: var(--accent-light); color: var(--accent);">进度</span><span class="pill" style="background: var(--accent-light); color: var(--accent);">成本</span><span class="pill" style="background: var(--accent-light); color: var(--accent);">资源</span><span class="pill" style="background: var(--accent-light); color: var(--accent);">客户</span></div></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="15 下一步与总结">
+        <span class="kicker">P11–P12 下一步计划 · 总结结论</span><div class="rule"></div>
+        <h2 class="headline sm">计划要有输出物，结论要有判断</h2>
+        <div class="cols" style="margin-top: 16px;">
+          <div><p class="mono" style="margin-bottom: 10px;">P11 下一步计划</p><table class="tbl"><thead><tr><th>事项</th><th>输出结果</th><th>时间</th></tr></thead><tbody><tr><td>全尺寸检测</td><td>检验报告</td><td class="num">X月X日</td></tr><tr><td>分析长度偏差</td><td>分析记录</td><td class="num">X月X日</td></tr><tr><td>调整热处理参数</td><td>参数表</td><td class="num">X月X日</td></tr><tr><td>二轮打样</td><td>样品 5 件</td><td class="num">X月X日</td></tr></tbody></table></div>
+          <div><p class="mono" style="margin-bottom: 10px;">P12 总结必须包含</p><ul class="list"><li>当前阶段判断</li><li>样品结论</li><li>送样建议</li><li>主要风险（1–3 项）</li><li>需要支持的事项</li><li>下一步关键节点</li></ul><div class="callout" style="margin-top: 16px;">下一步计划不能只写动作，<strong>必须写输出结果</strong>。</div></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="16 表达规范">
+        <span class="kicker">06 表达规范</span><div class="rule"></div>
+        <h2 class="headline sm">标题体现结论，数据要有判定，图片服务结论</h2>
+        <div class="cols" style="margin-top: 16px;">
+          <div><p class="mono" style="margin-bottom: 10px;">标题要有判断</p><div class="bad-box" style="margin-bottom: 8px;"><p class="label">不建议</p><p>打样情况</p></div><div class="good-box"><p class="label">建议</p><p>首轮打样已完成8件，当前进入尺寸与强度验证阶段</p></div></div>
+          <div><p class="mono" style="margin-bottom: 10px;">不要写空话</p><div class="bad-box" style="margin-bottom: 8px;"><p class="label">禁止</p><p>积极推进 · 持续优化 · 继续跟进 · 加强管理 · 尽快完成 · 问题不大 · 基本可以</p></div><div class="good-box"><p class="label">改成具体动作</p><p>X月X日前完成二轮打样 · 输出尺寸检测报告 · 调整焊接功率至XX参数后复测</p></div></div>
+        </div>
+        <div class="callout" style="margin-top: 12px;">所有数据表格必须包含<strong>"判定"列</strong>——没有判定的数据，领导看完还要自己判断。图片必须有标注，不能只放图不说明。</div>
+      </section>
+      <section class="slide s-body" data-screen-label="17 正反示例">
+        <span class="kicker">08 合格与不合格示例</span><div class="rule"></div>
+        <h2 class="headline sm">阶段性总结应该达到什么水平</h2>
+        <div class="cols" style="margin-top: 20px; gap: 36px;">
+          <div class="bad-box"><p class="label">不合格</p><p style="margin-bottom: 16px;">目前项目正在打样中，样品已完成，部分尺寸还需要优化。后续会继续跟进检验情况，进一步改善工艺，争取尽快送样。</p><p class="mono" style="margin-bottom: 8px; color: var(--bad);">缺失项</p><ul class="list"><li>没有说明打样数量</li><li>没有说明哪些尺寸不合格</li><li>没有实测数据</li><li>没有原因分析</li><li>没有责任人 / 关闭时间</li><li>没有是否送样的判断</li></ul></div>
+          <div class="good-box"><p class="label">合格</p><p>本项目已完成首轮打样，计划打样10件，实际完成8件，其中6件进入检验。当前外径、长度基本满足图纸要求，但焊点强度实测为4.2N–4.6N，低于图纸要求≥5N。初步判断与焊接能量和焦距设置有关，计划由XXX在X月X日前完成二轮焊接参数优化，并输出5件复测样品及强度测试记录。当前不建议送样，待二轮验证合格后再提交客户确认。</p></div>
+        </div>
+      </section>
+      <section class="slide s-body" data-screen-label="18 自查清单">
+        <span class="kicker">07 提交前自查</span><div class="rule"></div>
+        <h2 class="headline sm">提交前，请自己先检查以下问题</h2>
+        <p class="body-text">如果关键项缺失，请先补充完整后再提交。</p>
+        <div class="check-grid" style="margin-top: 16px;">
+          <div class="check-item"><div class="ck-box"></div><span>是否有项目一句话结论</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否说明当前项目阶段</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否列出本阶段目标和完成情况</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否说明打样轮次、数量、状态</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否提供检验数据和判定</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否列出主要问题清单</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>每个问题是否有责任人</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>每个问题是否有计划关闭时间</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否说明关键问题改善方案</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否说明工艺参数是否固化</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否说明进度是否延期</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>是否列出风险和资源需求</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>下一步计划是否有输出物</span></div>
+          <div class="check-item"><div class="ck-box"></div><span>最后一页是否有明确判断</span></div>
+        </div>
+      </section>
+      <section class="slide s-closing" data-screen-label="19 结语">
+        <span class="kicker">给项目负责人的一句话</span><div class="rule w"></div>
+        <blockquote class="closing-quote">阶段性总结PPT的核心，不是证明自己忙，而是让项目状态透明、问题可追踪、风险可预判、下一步可执行。</blockquote>
+        <p class="closing-attr">我希望看到的是一份能帮助项目推进的PPT，而不是一份看起来很满、但看完不知道结论的PPT。</p>
+      </section>
+    </div>
+  </div>
+  <nav class="deck-counter" role="navigation" aria-label="Deck navigation">
+    <button type="button" id="deck-prev" aria-label="Previous slide">&#8249;</button>
+    <span class="deck-count"><span id="deck-cur">01</span> <span class="total">/ <span id="deck-total">01</span></span></span>
+    <button type="button" id="deck-next" aria-label="Next slide">&#8250;</button>
+  </nav>
+  <div class="deck-hint">&larr; / &rarr; &middot; space</div>
+  <script>
+    (function () {
+      var stage = document.getElementById('deck-stage');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var prev = document.getElementById('deck-prev');
+      var next = document.getElementById('deck-next');
+      var cur = document.getElementById('deck-cur');
+      var total = document.getElementById('deck-total');
+      var STORE = 'deck:idx:' + (location.pathname || '/');
+      var idx = 0;
+      function fit() {
+        var sw = window.innerWidth; var sh = window.innerHeight; var pad = 32;
+        var s = Math.min((sw - pad) / 1920, (sh - pad) / 1080);
+        if (!isFinite(s) || s <= 0) s = 1;
+        var tx = (sw - 1920 * s) / 2; var ty = (sh - 1080 * s) / 2;
+        stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+      }
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function paint() {
+        slides.forEach(function (el, i) { el.classList.toggle('active', i === idx); });
+        if (cur) cur.textContent = pad2(idx + 1);
+        if (total) total.textContent = pad2(slides.length);
+        if (prev) prev.toggleAttribute('disabled', idx <= 0);
+        if (next) next.toggleAttribute('disabled', idx >= slides.length - 1);
+      }
+      function go(i) { idx = Math.max(0, Math.min(slides.length - 1, i)); paint(); try { localStorage.setItem(STORE, String(idx)); } catch (_) {} }
+      function onKey(e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+      }
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      if (prev) prev.addEventListener('click', function () { go(idx - 1); });
+      if (next) next.addEventListener('click', function () { go(idx + 1); });
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+      try { var saved = parseInt(localStorage.getItem(STORE) || '0', 10); if (!isNaN(saved) && saved >= 0 && saved < slides.length) idx = saved; } catch (_) {}
+      window.addEventListener('resize', fit); fit(); paint(); focusDeck();
+    })();
+  </script>
+</body>
+</html>
